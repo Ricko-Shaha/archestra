@@ -490,12 +490,15 @@ function FileStatusBadge({ file }: { file: KnowledgeFile }) {
         : file.processingStatus === "failed"
           ? "Failed"
           : "Queued";
+    const isFailed = file.processingStatus === "failed";
+    const hasReason = isFailed && Boolean(file.processingError);
     return (
       <Badge
-        variant={
-          file.processingStatus === "failed" ? "destructive" : "secondary"
-        }
-        className="text-xs"
+        variant={isFailed ? "destructive" : "secondary"}
+        className={hasReason ? "text-xs cursor-help" : "text-xs"}
+        // Surface the failure reason (already persisted as processingError) so
+        // the user knows why the upload failed instead of just seeing "Failed".
+        title={hasReason ? (file.processingError ?? undefined) : undefined}
       >
         {file.processingStatus === "processing" && (
           <Loader2 className="h-3 w-3 animate-spin" />
